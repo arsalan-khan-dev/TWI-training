@@ -690,6 +690,13 @@ h3 {
   line-height: 1.75;
 }
 
+.contact-address {
+  color: var(--muted);
+  font-size: 15px;
+  font-style: normal;
+  line-height: 1.75;
+}
+
 .results-information {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);

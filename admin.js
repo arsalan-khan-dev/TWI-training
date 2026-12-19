@@ -23,6 +23,7 @@
     paperList: document.querySelector("#paperList"),
     addPaper: document.querySelector("#addPaperButton"),
     dateOfBirthHelp: document.querySelector("#dateOfBirthHelp"),
+    dateOfBirthRequiredMark: document.querySelector("#dateOfBirthRequiredMark"),
     toast: document.querySelector("#toast"),
   };
 
@@ -245,9 +246,11 @@
     document.querySelector("#resultId").value = record ? record.id : "";
     document.querySelector("#dialogTitle").textContent = record ? "Edit exam result" : "Add exam result";
     elements.save.textContent = record ? "Save changes" : "Save result";
-    elements.form.elements.dateOfBirth.required = !record || !record.hasDateOfBirth;
-    elements.dateOfBirthHelp.textContent = record && record.hasDateOfBirth
-      ? "Leave blank to keep the current date of birth."
+    const hasDateOfBirth = Boolean(record && record.hasDateOfBirth);
+    elements.form.elements.dateOfBirth.required = !hasDateOfBirth;
+    elements.dateOfBirthRequiredMark.hidden = hasDateOfBirth;
+    elements.dateOfBirthHelp.textContent = hasDateOfBirth
+      ? "Saved securely; the original date is hidden. Leave blank to keep it, or enter a new date to replace it."
       : "Required for result lookup.";
     if (record) {
       elements.form.elements.customerNumber.value = record.customerNumber || "";
