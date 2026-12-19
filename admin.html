@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Secure TWI Trainings exam result administration." />
+    <title>Exam Results Admin | TWI Trainings</title>
+    <link rel="stylesheet" href="admin.css" />
+    <script src="admin.js" defer></script>
+  </head>
+  <body>
+    <main class="auth-screen" id="loginView">
+      <a class="brand auth-brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">T</span>
+        <span>TWI Trainings</span>
+      </a>
+      <section class="auth-card" aria-labelledby="loginTitle">
+        <p class="eyebrow">ADMIN ACCESS</p>
+        <h1 id="loginTitle">Sign in to your workspace</h1>
+        <p class="auth-intro">Manage examination records securely. Only authorised administrators can access this area.</p>
+        <form id="loginForm">
+          <label class="field">
+            <span>Email address</span>
+            <input id="loginEmail" name="email" type="email" autocomplete="username" required />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input id="loginPassword" name="password" type="password" autocomplete="current-password" required />
+          </label>
+          <p class="form-message" id="loginMessage" role="alert" hidden></p>
+          <button class="button button-primary full-width" type="submit" id="loginButton">Sign in</button>
+        </form>
+        <a class="back-link" href="index.html">← Back to TWI Trainings</a>
+      </section>
+      <p class="auth-footnote">Exam records are private. Never share your administrator login.</p>
+    </main>
+
+    <div class="app-shell" id="adminApp" hidden>
+      <aside class="sidebar">
+        <a class="brand sidebar-brand" href="admin.html">
+          <span class="brand-mark" aria-hidden="true">T</span>
+          <span class="brand-copy"><strong>TWI Trainings</strong><small>ADMIN WORKSPACE</small></span>
+        </a>
+        <p class="nav-label">WORKSPACE</p>
+        <div class="nav-item is-active" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">▦</span>
+          <span>Exam results</span>
+        </div>
+        <a class="public-site-link" href="index.html">← <span>View public website</span></a>
+        <div class="sidebar-bottom">
+          <span class="secure-chip"><span aria-hidden="true"></span>Secure session</span>
+          <p>Records are stored in Turso once the database is configured.</p>
+          <span class="sidebar-version">TWI TRAININGS · ADMIN</span>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>Workspace</span><span aria-hidden="true">/</span><strong>Exam results</strong></div>
+          <div class="topbar-meta">
+            <span class="signed-in" id="signedInEmail"></span>
+            <button class="button button-secondary button-small" type="button" id="logoutButton">Sign out</button>
+          </div>
+        </header>
+
+        <div class="content-wrap">
+          <section class="privacy-notice">
+            <span class="notice-icon" aria-hidden="true">!</span>
+            <div>
+              <h2>Confidential candidate information</h2>
+              <p>Only enter authorised exam records. Share each private result reference directly with its candidate. Public search requires the reference and the candidate name.</p>
+            </div>
+          </section>
+
+          <section class="welcome-row">
+            <div>
+              <p class="eyebrow">RESULTS MANAGEMENT</p>
+              <h1>Exam results</h1>
+              <p class="page-subtitle">Create and manage candidate results stored in Turso.</p>
+            </div>
+            <button class="button button-primary" id="addResultButton" type="button"><span aria-hidden="true">+</span> Add exam result</button>
+          </section>
+
+          <section class="summary-card" aria-label="Exam result count">
+            <span class="summary-icon" aria-hidden="true">✓</span>
+            <div><p>Saved exam records</p><strong id="resultTotal">0</strong></div>
+            <span class="summary-note">private to admins</span>
+          </section>
+
+          <section class="records-panel" aria-labelledby="recordsHeading">
+            <div class="panel-heading">
+              <div>
+                <h2 id="recordsHeading">Candidate records</h2>
+                <p>Search results by candidate name, event code, or exam date.</p>
+              </div>
+              <label class="search-box">
+                <span aria-hidden="true">⌕</span>
+                <span class="visually-hidden">Search records</span>
+                <input id="searchInput" type="search" placeholder="Search records" autocomplete="off" />
+              </label>
+            </div>
+            <p class="form-message" id="recordsMessage" role="status" hidden></p>
+            <div id="recordList" class="record-list" aria-live="polite"></div>
+          </section>
+          <footer class="page-footer"><span>© TWI Trainings</span><span>Private admin workspace</span></footer>
+        </div>
+      </main>
+    </div>
+
+    <dialog class="record-dialog" id="resultDialog" aria-labelledby="dialogTitle">
+      <form id="resultForm">
+        <div class="dialog-top">
+          <div>
+            <p class="dialog-eyebrow">CANDIDATE RECORD</p>
+            <h2 id="dialogTitle">Add exam result</h2>
+          </div>
+          <button class="icon-button" id="closeDialog" type="button" aria-label="Close dialog">×</button>
+        </div>
+        <p class="dialog-description">Enter the candidate’s official result details. A private reference is generated when you save a new record.</p>
+        <input id="resultId" type="hidden" />
+        <div class="form-grid">
+          <label class="field field-wide">
+            <span>Candidate name <b>*</b></span>
+            <input id="candidateName" name="candidateName" maxlength="160" autocomplete="off" required />
+          </label>
+          <label class="field">
+            <span>Event code <b>*</b></span>
+            <input id="eventCode" name="eventCode" maxlength="80" autocomplete="off" required />
+          </label>
+          <label class="field">
+            <span>Exam date <b>*</b></span>
+            <input id="examDate" name="examDate" type="date" required />
+          </label>
+          <label class="field">
+            <span>Country / location <b>*</b></span>
+            <select id="country" name="country" required>
+              <option value="">Select a country</option>
+              <option>Pakistan</option>
+              <option>Afghanistan</option>
+              <option>Australia</option>
+              <option>Bangladesh</option>
+              <option>Canada</option>
+              <option>China</option>
+              <option>Egypt</option>
+              <option>India</option>
+              <option>Iraq</option>
+              <option>Jordan</option>
+              <option>Kuwait</option>
+              <option>Malaysia</option>
+              <option>Nepal</option>
+              <option>Oman</option>
+              <option>Qatar</option>
+              <option>Saudi Arabia</option>
+              <option>South Africa</option>
+              <option>Sri Lanka</option>
+              <option>United Arab Emirates</option>
+              <option>United Kingdom</option>
+              <option>United States</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Overall exam result <b>*</b></span>
+            <select id="examResult" name="examResult" required>
+              <option value="">Select status</option>
+              <option>Pass</option>
+              <option>Fail</option>
+              <option>Pending</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Composite mark (%)</span>
+            <input id="compositeMark" name="compositeMark" type="number" min="0" max="100" step="0.01" placeholder="e.g. 78.5" />
+          </label>
+          <label class="field field-wide">
+            <span>Categories awarded</span>
+            <textarea id="categoriesAwarded" name="categoriesAwarded" rows="2" maxlength="1000" placeholder="Enter categories, separated by commas"></textarea>
+          </label>
+        </div>
+
+        <section class="paper-section" aria-labelledby="paperHeading">
+          <div class="paper-heading">
+            <div><h3 id="paperHeading">Paper results</h3><p>Add theory, practical, or other components.</p></div>
+            <button class="button button-secondary button-small" id="addPaperButton" type="button">+ Add paper</button>
+          </div>
+          <div class="paper-list" id="paperList"></div>
+        </section>
+
+        <p class="form-message" id="formMessage" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button class="button button-secondary" id="cancelDialog" type="button">Cancel</button>
+          <button class="button button-primary" type="submit" id="saveResultButton">Save result</button>
+        </div>
+      </form>
+    </dialog>
+
+    <section class="reference-toast" id="referenceNotice" role="alert" aria-live="assertive" hidden>
+      <button class="icon-button notice-close" id="dismissReference" type="button" aria-label="Dismiss reference">×</button>
+      <p class="eyebrow">COPY AND SHARE WITH THE CANDIDATE</p>
+      <h2>Private result reference</h2>
+      <p>This code is shown only once. Save it securely and send it directly to the candidate.</p>
+      <div class="reference-code-row"><code id="referenceCode"></code><button class="button button-primary button-small" type="button" id="copyReference">Copy</button></div>
+      <p class="reference-copy-status" id="copyStatus" aria-live="polite"></p>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

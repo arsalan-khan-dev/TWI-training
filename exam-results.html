@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="Securely check an examination result from TWI Trainings." />
+    <title>Exam Results | TWI Trainings</title>
+    <link rel="stylesheet" href="site.css" />
+    <script src="site.js" defer></script>
+    <script src="results.js" defer></script>
+  </head>
+  <body data-page="results">
+    <header class="site-header" data-site-header></header>
+    <main class="page-main">
+      <section class="hero">
+        <p class="eyebrow">Candidate information · Pakistan</p>
+        <h1>Examination Results</h1>
+        <p class="lead">
+          Enter your private result reference and candidate name to securely
+          retrieve a result published by TWI Trainings.
+        </p>
+      </section>
+      <section class="lookup-panel" aria-labelledby="lookup-heading">
+        <div class="lookup-heading">
+          <span class="card-icon" aria-hidden="true">✓</span>
+          <div>
+            <h2 id="lookup-heading">Find your result</h2>
+            <p>Your reference is private. It is not the event code.</p>
+          </div>
+        </div>
+        <form id="resultSearchForm" class="lookup-form">
+          <label class="field">
+            <span>Private result reference</span>
+            <input id="referenceCode" name="referenceCode" type="text" autocomplete="off" required maxlength="80" placeholder="Enter the code shared by TWI Trainings" />
+          </label>
+          <label class="field">
+            <span>Candidate name</span>
+            <input id="candidateName" name="candidateName" type="text" autocomplete="name" required maxlength="160" placeholder="Enter your name as registered" />
+          </label>
+          <button class="button button-primary" id="lookupButton" type="submit">Check result</button>
+        </form>
+        <p class="lookup-message" id="lookupMessage" role="status" aria-live="polite" hidden></p>
+      </section>
+
+      <section class="result-view" id="resultView" aria-labelledby="result-candidate" hidden>
+        <div class="result-card">
+          <div class="result-card-heading">
+            <div>
+              <p class="eyebrow">EXAMINATION RECORD</p>
+              <h2 id="result-candidate"></h2>
+            </div>
+            <span class="result-status" id="result-status"></span>
+          </div>
+          <dl class="result-details" id="result-details"></dl>
+        </div>
+        <section class="paper-results" id="paper-results-section" aria-labelledby="paper-results-heading" hidden>
+          <h2 id="paper-results-heading">Paper results</h2>
+          <div id="paper-results-list"></div>
+        </section>
+      </section>
+      <p class="privacy-note">
+        Results are private. Do not share your reference code. If you have not
+        received one, contact TWI Trainings through its official contact channel.
+      </p>
+    </main>
+    <footer class="site-footer" data-site-footer></footer>
+  </body>
+</html>

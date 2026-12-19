@@ -1,0 +1,17 @@
+{
+  "name": "twi-trainings-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vercel serverless API for TWI Trainings exam results",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "db:init": "node scripts/init-db.js",
+    "auth:hash-password": "node scripts/generate-password-hash.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.15.15"
+  }
+}
