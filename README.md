@@ -11,9 +11,9 @@ The site uses Vercel Node.js functions for the admin and exam-result lookup APIs
 3. Set `ADMIN_EMAIL`. Generate `ADMIN_PASSWORD_HASH` interactively with `npm install` and `npm run auth:hash-password`. Use a strong password; do not pass it as a command-line argument.
 4. Generate a cryptographically random `SESSION_SECRET` of at least 32 characters. This signs admin sessions.
 5. Generate a separate cryptographically random `RESULT_LOOKUP_SECRET` of at least 32 characters. This is used to HMAC candidate dates of birth for result lookup. Keep this value stable while records exist; changing it requires re-hashing the stored records.
-6. Set `SITE_ORIGIN` to the exact public origin, including scheme and host, with no path. The current production origin is `https://www.twitrainings.com`.
+6. Set `SITE_ORIGIN` to the exact origin used in each environment. Use `http://localhost:3000` for the default local Vercel dev server; set the production value in Vercel to `https://www.twitrainings.com`.
 7. Run `npm run db:init`. This creates the schema, adds missing lookup columns, and adds a unique index for event code, exam date, and the date-of-birth hash. Existing result records need a date of birth entered in the admin panel before they can be found with the lookup. Resolve any duplicate lookup combinations before migration.
-8. Deploy to Vercel and set all required environment variables for Production. For local API testing, set the same values in `.env.local` and run `npx vercel dev`.
+8. Deploy to Vercel and set all required environment variables for Production. For local API testing, set the required values in `.env.local`, set `SITE_ORIGIN` to the exact local browser origin (including host and port), and run `npx vercel dev`. Restart the dev server after changing environment variables.
 
 Generate random secrets locally with:
 
