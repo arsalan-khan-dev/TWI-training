@@ -70,7 +70,7 @@
             <span class="notice-icon" aria-hidden="true">!</span>
             <div>
               <h2>Confidential candidate information</h2>
-              <p>Only enter authorised exam records. Share each private result reference directly with its candidate. Public search requires the reference and the candidate name.</p>
+              <p>Only enter authorised exam records. Candidates retrieve results with their event code, exam date, and date of birth. Verify these details carefully before saving.</p>
             </div>
           </section>
 
@@ -93,12 +93,12 @@
             <div class="panel-heading">
               <div>
                 <h2 id="recordsHeading">Candidate records</h2>
-                <p>Search results by candidate name, event code, or exam date.</p>
+                <p>Search by candidate, event code, or exam date.</p>
               </div>
               <label class="search-box">
                 <span aria-hidden="true">⌕</span>
                 <span class="visually-hidden">Search records</span>
-                <input id="searchInput" type="search" placeholder="Search records" autocomplete="off" />
+                <input id="searchInput" type="search" placeholder="Search candidate records" autocomplete="off" />
               </label>
             </div>
             <p class="form-message" id="recordsMessage" role="status" hidden></p>
@@ -118,9 +118,18 @@
           </div>
           <button class="icon-button" id="closeDialog" type="button" aria-label="Close dialog">×</button>
         </div>
-        <p class="dialog-description">Enter the candidate’s official result details. A private reference is generated when you save a new record.</p>
+        <p class="dialog-description">Enter the candidate’s result details and the lookup information they will use to view their result.</p>
         <input id="resultId" type="hidden" />
         <div class="form-grid">
+          <label class="field">
+            <span>Customer number (optional)</span>
+            <input id="customerNumber" name="customerNumber" maxlength="80" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Date of birth <b>*</b></span>
+            <input id="dateOfBirth" name="dateOfBirth" type="date" required />
+            <small id="dateOfBirthHelp" class="field-hint">Required for result lookup.</small>
+          </label>
           <label class="field field-wide">
             <span>Candidate name <b>*</b></span>
             <input id="candidateName" name="candidateName" maxlength="160" autocomplete="off" required />
@@ -195,15 +204,6 @@
         </div>
       </form>
     </dialog>
-
-    <section class="reference-toast" id="referenceNotice" role="alert" aria-live="assertive" hidden>
-      <button class="icon-button notice-close" id="dismissReference" type="button" aria-label="Dismiss reference">×</button>
-      <p class="eyebrow">COPY AND SHARE WITH THE CANDIDATE</p>
-      <h2>Private result reference</h2>
-      <p>This code is shown only once. Save it securely and send it directly to the candidate.</p>
-      <div class="reference-code-row"><code id="referenceCode"></code><button class="button button-primary button-small" type="button" id="copyReference">Copy</button></div>
-      <p class="reference-copy-status" id="copyStatus" aria-live="polite"></p>
-    </section>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </body>

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ffffff" />
-    <meta name="description" content="Securely check an examination result from TWI Trainings." />
+    <meta name="description" content="Look up an exam result published by TWI Trainings using your event code and exam details." />
     <title>Exam Results | TWI Trainings</title>
     <link rel="stylesheet" href="site.css" />
     <script src="site.js" defer></script>
@@ -17,28 +17,63 @@
         <p class="eyebrow">Candidate information · Pakistan</p>
         <h1>Examination Results</h1>
         <p class="lead">
-          Enter your private result reference and candidate name to securely
-          retrieve a result published by TWI Trainings.
+          Look up an exam result published by TWI Trainings using your event
+          code, exam date, and date of birth.
         </p>
+      </section>
+      <section class="results-information" aria-labelledby="results-information-heading">
+        <div class="results-information-copy">
+          <p class="eyebrow">Before you search</p>
+          <h2 id="results-information-heading">Result availability</h2>
+          <p>
+            Your exam record appears here after an authorised administrator
+            publishes it. This website does not send automated result emails.
+          </p>
+          <p>
+            Use the details recorded for your examination. Your date of birth is
+            used only for verification and is not shown in the result.
+          </p>
+        </div>
+        <div class="results-faq-list" aria-label="Exam result help">
+          <details class="results-faq-item">
+            <summary>When will my result be available?</summary>
+            <p>
+              It will appear here once an authorised administrator has added
+              your result to the website. This page does not show estimated
+              release dates.
+            </p>
+          </details>
+          <details class="results-faq-item">
+            <summary>Why can’t I find my result?</summary>
+            <p>
+              Check that your event code, exam date, and date of birth
+              match your record. If they are correct and no result appears,
+              contact TWI Trainings through the <a href="contact.html">Contact Us page</a>.
+            </p>
+          </details>
+        </div>
       </section>
       <section class="lookup-panel" aria-labelledby="lookup-heading">
         <div class="lookup-heading">
-          <span class="card-icon" aria-hidden="true">✓</span>
           <div>
-            <h2 id="lookup-heading">Find your result</h2>
-            <p>Your reference is private. It is not the event code.</p>
+            <h2 id="lookup-heading">Find your results</h2>
+            <p>Enter the details exactly as provided for your examination.</p>
           </div>
         </div>
         <form id="resultSearchForm" class="lookup-form">
           <label class="field">
-            <span>Private result reference</span>
-            <input id="referenceCode" name="referenceCode" type="text" autocomplete="off" required maxlength="80" placeholder="Enter the code shared by TWI Trainings" />
+            <span>Event Code <small>(Required)</small></span>
+            <input id="eventCode" name="eventCode" type="text" autocomplete="off" required maxlength="80" placeholder="e.g. EVT-2026-01" />
           </label>
           <label class="field">
-            <span>Candidate name</span>
-            <input id="candidateName" name="candidateName" type="text" autocomplete="name" required maxlength="160" placeholder="Enter your name as registered" />
+            <span>Exam Date <small>(Required)</small></span>
+            <input id="examDate" name="examDate" type="text" inputmode="numeric" autocomplete="off" required maxlength="10" pattern="(?:0[1-9]|[12][0-9]|3[01])/(?:0[1-9]|1[0-2])/[0-9]{4}" placeholder="e.g. 14/10/2016" />
           </label>
-          <button class="button button-primary" id="lookupButton" type="submit">Check result</button>
+          <label class="field">
+            <span>Date of Birth <small>(Required)</small></span>
+            <input id="dateOfBirth" name="dateOfBirth" type="text" inputmode="numeric" autocomplete="bday" required maxlength="10" pattern="(?:0[1-9]|[12][0-9]|3[01])/(?:0[1-9]|1[0-2])/[0-9]{4}" placeholder="e.g. 21/10/1985" />
+          </label>
+          <button class="button button-primary" id="lookupButton" type="submit">View results</button>
         </form>
         <p class="lookup-message" id="lookupMessage" role="status" aria-live="polite" hidden></p>
       </section>
@@ -46,11 +81,7 @@
       <section class="result-view" id="resultView" aria-labelledby="result-candidate" hidden>
         <div class="result-card">
           <div class="result-card-heading">
-            <div>
-              <p class="eyebrow">EXAMINATION RECORD</p>
-              <h2 id="result-candidate"></h2>
-            </div>
-            <span class="result-status" id="result-status"></span>
+            <h2 id="result-candidate"></h2>
           </div>
           <dl class="result-details" id="result-details"></dl>
         </div>
@@ -60,8 +91,7 @@
         </section>
       </section>
       <p class="privacy-note">
-        Results are private. Do not share your reference code. If you have not
-        received one, contact TWI Trainings through its official contact channel.
+        For privacy, lookup details are never included in the public result card.
       </p>
     </main>
     <footer class="site-footer" data-site-footer></footer>

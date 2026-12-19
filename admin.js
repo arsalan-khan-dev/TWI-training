@@ -22,10 +22,7 @@
     save: document.querySelector("#saveResultButton"),
     paperList: document.querySelector("#paperList"),
     addPaper: document.querySelector("#addPaperButton"),
-    referenceNotice: document.querySelector("#referenceNotice"),
-    referenceCode: document.querySelector("#referenceCode"),
-    copyReference: document.querySelector("#copyReference"),
-    copyStatus: document.querySelector("#copyStatus"),
+    dateOfBirthHelp: document.querySelector("#dateOfBirthHelp"),
     toast: document.querySelector("#toast"),
   };
 
@@ -177,7 +174,7 @@
   function renderRecords() {
     const term = elements.search.value.trim().toLocaleLowerCase();
     const matching = records.filter((record) =>
-      [record.candidateName, record.eventCode, record.examDate, record.country]
+      [record.customerNumber, record.candidateName, record.eventCode, record.examDate, record.country]
         .some((value) => String(value || "").toLocaleLowerCase().includes(term)),
     );
     elements.total.textContent = String(records.length);
@@ -215,7 +212,7 @@
       main,
       "p",
       "record-description",
-      [record.eventCode, formatDate(record.examDate), record.country]
+      [record.customerNumber, record.eventCode, formatDate(record.examDate), record.country]
         .filter(Boolean)
         .join(" · "),
     );
@@ -248,7 +245,12 @@
     document.querySelector("#resultId").value = record ? record.id : "";
     document.querySelector("#dialogTitle").textContent = record ? "Edit exam result" : "Add exam result";
     elements.save.textContent = record ? "Save changes" : "Save result";
+    elements.form.elements.dateOfBirth.required = !record || !record.hasDateOfBirth;
+    elements.dateOfBirthHelp.textContent = record && record.hasDateOfBirth
+      ? "Leave blank to keep the current date of birth."
+      : "Required for result lookup.";
     if (record) {
+      elements.form.elements.customerNumber.value = record.customerNumber || "";
       elements.form.elements.candidateName.value = record.candidateName || "";
       elements.form.elements.eventCode.value = record.eventCode || "";
       elements.form.elements.examDate.value = record.examDate || "";
@@ -333,6 +335,8 @@
       const paperResults = collectPaperResults();
       const form = elements.form.elements;
       const payload = {
+        customerNumber: form.customerNumber.value.trim(),
+        dateOfBirth: form.dateOfBirth.value,
         candidateName: form.candidateName.value.trim(),
         eventCode: form.eventCode.value.trim(),
         examDate: form.examDate.value,
@@ -346,7 +350,7 @@
         paperResults,
       };
       const id = document.querySelector("#resultId").value;
-      const saved = await api(
+      await api(
         id ? `/api/admin/results/${encodeURIComponent(id)}` : "/api/admin/results",
         {
           method: id ? "PUT" : "POST",
@@ -356,7 +360,6 @@
       closeDialog();
       await loadResults();
       showToast(id ? "Exam result updated." : "Exam result saved.");
-      if (!id && saved.referenceCode) showReference(saved.referenceCode);
     } catch (error) {
       if (error.status === 401) {
         closeDialog();
@@ -386,26 +389,6 @@
       else showToast(error.message || "Could not delete the result.");
     }
   }
-
-  function showReference(code) {
-    elements.referenceCode.textContent = code;
-    elements.copyStatus.textContent = "";
-    elements.referenceNotice.hidden = false;
-  }
-
-  elements.copyReference.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(elements.referenceCode.textContent);
-      elements.copyStatus.textContent = "Copied. Share this reference securely with the candidate.";
-    } catch {
-      elements.copyStatus.textContent = "Copy was blocked. Select and copy the reference manually.";
-    }
-  });
-
-  document.querySelector("#dismissReference").addEventListener("click", () => {
-    elements.referenceCode.textContent = "";
-    elements.referenceNotice.hidden = true;
-  });
 
   function showToast(text) {
     elements.toast.textContent = text;

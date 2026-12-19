@@ -12,6 +12,7 @@ const previousEnv = {
   adminEmail: process.env.ADMIN_EMAIL,
   passwordHash: process.env.ADMIN_PASSWORD_HASH,
   sessionSecret: process.env.SESSION_SECRET,
+  resultLookupSecret: process.env.RESULT_LOOKUP_SECRET,
   siteOrigin: process.env.SITE_ORIGIN,
 };
 const password = "test-only-password";
@@ -23,6 +24,7 @@ process.env.ADMIN_PASSWORD_HASH =
   "scrypt:" + salt.toString("base64url") + ":" +
   crypto.scryptSync(password, salt, 64).toString("base64url");
 process.env.SESSION_SECRET = crypto.randomBytes(32).toString("base64url");
+process.env.RESULT_LOOKUP_SECRET = crypto.randomBytes(32).toString("base64url");
 delete process.env.SITE_ORIGIN;
 
 const { getDatabase } = require("../lib/database");
@@ -91,6 +93,7 @@ test("admin login, protected result CRUD, and private candidate lookup work end 
   const crossOriginRequest = request("POST", {
     cookie,
     body: {
+      dateOfBirth: "1985-10-21",
       candidateName: "Blocked Candidate",
       eventCode: "EVT-BLOCKED",
       examDate: "2026-11-13",
@@ -110,6 +113,8 @@ test("admin login, protected result CRUD, and private candidate lookup work end 
   assert.equal(protectedList.statusCode, 401);
 
   const recordInput = {
+    customerNumber: "",
+    dateOfBirth: "1985-10-21",
     candidateName: "Example Candidate",
     eventCode: "EVT-2026-01",
     examDate: "2026-11-13",
@@ -124,38 +129,77 @@ test("admin login, protected result CRUD, and private candidate lookup work end 
     body: recordInput,
   }));
   assert.equal(created.statusCode, 201);
-  assert.match(created.payload.referenceCode, /^TWI-/);
+  assert.equal(created.payload.result.customerNumber, null);
+  assert.equal("dateOfBirth" in created.payload.result, false);
   const id = created.payload.result.id;
+  const sharedEventInput = {
+    ...recordInput,
+    candidateName: "Second Example Candidate",
+    dateOfBirth: "1986-05-04",
+  };
+  const sharedEventCreated = await invoke(adminResults, request("POST", {
+    cookie,
+    body: sharedEventInput,
+  }));
+  assert.equal(sharedEventCreated.statusCode, 201);
+  const sharedEventId = sharedEventCreated.payload.result.id;
 
   const listed = await invoke(adminResults, request("GET", { cookie }));
-  assert.equal(listed.payload.results.length, 1);
-  assert.equal(JSON.stringify(listed.payload.results).includes(created.payload.referenceCode), false);
+  assert.equal(listed.payload.results.length, 2);
+  assert.equal(listed.payload.results[0].hasDateOfBirth, true);
+  assert.equal("dateOfBirth" in listed.payload.results[0], false);
+  assert.equal("date_of_birth_hash" in listed.payload.results[0], false);
 
-  const lookup = (referenceCode, candidateName) => invoke(
+  const lookup = (eventCode, examDate, dateOfBirth) => invoke(
     searchResult,
-    request("POST", { body: { referenceCode, candidateName } }),
+    request("POST", { body: { eventCode, examDate, dateOfBirth } }),
   );
-  const match = await lookup(created.payload.referenceCode, recordInput.candidateName);
+  const match = await lookup(
+    recordInput.eventCode,
+    recordInput.examDate,
+    recordInput.dateOfBirth,
+  );
   assert.equal(match.statusCode, 200);
   assert.equal(match.payload.result.candidateName, recordInput.candidateName);
   assert.equal("id" in match.payload.result, false);
-  assert.equal((await lookup(created.payload.referenceCode, "Someone Else")).statusCode, 404);
-  assert.equal((await lookup("wrong-reference", recordInput.candidateName)).statusCode, 404);
+  assert.equal("customerNumber" in match.payload.result, false);
+  assert.equal("dateOfBirth" in match.payload.result, false);
+  const sharedEventMatch = await lookup(
+    sharedEventInput.eventCode,
+    sharedEventInput.examDate,
+    sharedEventInput.dateOfBirth,
+  );
+  assert.equal(sharedEventMatch.statusCode, 200);
+  assert.equal(sharedEventMatch.payload.result.candidateName, sharedEventInput.candidateName);
+  assert.equal((await lookup("wrong-event", recordInput.examDate, recordInput.dateOfBirth)).statusCode, 404);
+  assert.equal((await lookup(recordInput.eventCode, "2026-11-14", recordInput.dateOfBirth)).statusCode, 404);
+  assert.equal((await lookup(recordInput.eventCode, recordInput.examDate, "1985-10-22")).statusCode, 404);
+
+  const duplicate = await invoke(adminResults, request("POST", {
+    cookie,
+    body: recordInput,
+  }));
+  assert.equal(duplicate.statusCode, 409);
 
   const updated = await invoke(adminResult, request("PUT", {
     id,
     cookie,
-    body: { ...recordInput, candidateName: "Updated Candidate" },
+    body: { ...recordInput, candidateName: "Updated Candidate", dateOfBirth: "" },
   }));
   assert.equal(updated.statusCode, 200);
   assert.equal(
-    (await lookup(created.payload.referenceCode, "Updated Candidate")).statusCode,
+    (await lookup(recordInput.eventCode, recordInput.examDate, recordInput.dateOfBirth)).statusCode,
     200,
   );
 
   const removed = await invoke(adminResult, request("DELETE", { id, cookie }));
   assert.deepEqual(removed.payload, { ok: true });
-  assert.equal((await lookup(created.payload.referenceCode, "Updated Candidate")).statusCode, 404);
+  assert.equal((await lookup(recordInput.eventCode, recordInput.examDate, recordInput.dateOfBirth)).statusCode, 404);
+  assert.equal(
+    (await lookup(sharedEventInput.eventCode, sharedEventInput.examDate, sharedEventInput.dateOfBirth)).statusCode,
+    200,
+  );
+  await invoke(adminResult, request("DELETE", { id: sharedEventId, cookie }));
 
   const signedOut = await invoke(logout, request("POST", { cookie }));
   assert.match(signedOut.headers["Set-Cookie"], /Max-Age=0/);
@@ -168,6 +212,7 @@ test.after(() => {
     ["ADMIN_EMAIL", previousEnv.adminEmail],
     ["ADMIN_PASSWORD_HASH", previousEnv.passwordHash],
     ["SESSION_SECRET", previousEnv.sessionSecret],
+    ["RESULT_LOOKUP_SECRET", previousEnv.resultLookupSecret],
     ["SITE_ORIGIN", previousEnv.siteOrigin],
   ];
   values.forEach(([key, value]) => {

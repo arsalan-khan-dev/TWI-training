@@ -13,5 +13,8 @@
   },
   "dependencies": {
     "@libsql/client": "^0.15.15"
+  },
+  "devDependencies": {
+    "dotenv": "^18.0.10"
   }
 }
