@@ -67,11 +67,11 @@
           </label>
           <label class="field">
             <span>Exam Date <small>(Required)</small></span>
-            <input id="examDate" name="examDate" type="text" inputmode="numeric" autocomplete="off" required maxlength="10" pattern="(?:0[1-9]|[12][0-9]|3[01])/(?:0[1-9]|1[0-2])/[0-9]{4}" placeholder="e.g. 14/10/2016" />
+            <input id="examDate" name="examDate" type="date" autocomplete="off" required />
           </label>
           <label class="field">
             <span>Date of Birth <small>(Required)</small></span>
-            <input id="dateOfBirth" name="dateOfBirth" type="text" inputmode="numeric" autocomplete="bday" required maxlength="10" pattern="(?:0[1-9]|[12][0-9]|3[01])/(?:0[1-9]|1[0-2])/[0-9]{4}" placeholder="e.g. 21/10/1985" />
+            <input id="dateOfBirth" name="dateOfBirth" type="date" autocomplete="bday" required />
           </label>
           <button class="button button-primary" id="lookupButton" type="submit">View results</button>
         </form>
