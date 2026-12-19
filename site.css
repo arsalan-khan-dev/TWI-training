@@ -1309,8 +1309,32 @@ h3 {
     padding-right: 0;
   }
 
+  .result-card-heading h2 {
+    font-size: 21px;
+  }
+
+  .result-detail dt {
+    font-size: 15px;
+  }
+
+  .result-detail dd {
+    font-size: 16px;
+  }
+
+  .paper-results > h2 {
+    font-size: 20px;
+  }
+
   .paper-result {
     display: block;
+  }
+
+  .paper-result h3 {
+    font-size: 15px;
+  }
+
+  .paper-result p {
+    font-size: 16px;
   }
 }
 
