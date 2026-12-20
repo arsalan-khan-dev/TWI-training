@@ -59,14 +59,11 @@ input {
 }
 
 .brand-icon {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  border-radius: 12px;
-  color: var(--blue);
-  background: var(--blue-light);
-  font-size: 17px;
+  display: block;
+  width: 46px;
+  height: auto;
+  flex: 0 0 auto;
+  border-radius: 3px;
 }
 
 .nav-menu {
@@ -185,11 +182,8 @@ body[data-page="home"] .site-header.home-site-header {
 
 .home-site-header .brand-icon {
   width: 46px;
-  height: 46px;
+  height: auto;
   border-radius: 4px;
-  color: #0878b7;
-  background: #fff;
-  font-size: 21px;
 }
 
 .home-primary-nav {
@@ -566,11 +560,9 @@ body[data-page="home"] .site-footer.home-footer {
 }
 
 .home-footer-brand .brand-icon {
-  width: 36px;
-  height: 36px;
+  width: 42px;
+  height: auto;
   border-radius: 3px;
-  color: #075581;
-  background: #fff;
 }
 
 .home-footer-bottom p {

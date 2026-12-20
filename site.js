@@ -42,7 +42,7 @@ if (header) {
       <div class="home-navigation">
         <div class="home-header-inner home-navigation-inner">
           <a class="brand" href="index.html" aria-label="TWI Trainings home">
-            <span class="brand-icon" aria-hidden="true">T</span>
+          <img class="brand-icon" src="/twi-logo.png" alt="" width="96" height="82" />
             <span>TWI Trainings</span>
           </a>
           <nav class="home-primary-nav" aria-label="Main navigation">${primaryLinks}</nav>
@@ -56,7 +56,7 @@ if (header) {
   } else {
     header.innerHTML = `
       <a class="brand" href="index.html" aria-label="TWI Trainings home">
-        <span class="brand-icon" aria-hidden="true">T</span>
+        <img class="brand-icon" src="/twi-logo.png" alt="" width="96" height="82" />
         <span>TWI Trainings</span>
       </a>
       <details class="nav-menu">
@@ -108,7 +108,7 @@ if (footer) {
       <div class="home-footer-bottom">
         <div class="home-footer-inner">
           <a class="home-footer-brand" href="index.html" aria-label="TWI Trainings home">
-            <span class="brand-icon" aria-hidden="true">T</span>
+            <img class="brand-icon" src="/twi-logo.png" alt="" width="96" height="82" />
             <span>TWI Trainings</span>
           </a>
           <p>© <span data-current-year></span> TWI Trainings · Operated from Pakistan</p>
